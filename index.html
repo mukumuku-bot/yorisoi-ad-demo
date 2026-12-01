@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fffdf8">
+  <title>まちかど日和</title>
+  <style>
+    :root {
+      --col: min(480px, 100%);
+      --ink: #1c1916;
+      --muted: #6f675e;
+      --paper: #fffdf8;
+      --line: #e7e0d6;
+      --red: #c44536;
+      --serif: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", serif;
+      --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #e7e2d9;
+      font-family: var(--sans);
+      line-height: 1.75;
+    }
+    button { font-family: inherit; touch-action: manipulation; cursor: pointer; }
+    body.lock { overflow: hidden; }
+
+    .site {
+      width: var(--col);
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--paper);
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 12px 40px rgba(40, 32, 24, 0.12);
+    }
+
+    .mast {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(255, 253, 248, 0.94);
+      backdrop-filter: blur(10px);
+      padding: calc(8px + var(--safe-top)) 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .mast-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .menu-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      padding: 6px 0 6px 10px;
+    }
+    .brand-kana {
+      margin: 8px 0 0;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      color: var(--muted);
+    }
+    .mast h1 {
+      margin: 0;
+      text-align: center;
+      font-family: var(--serif);
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      line-height: 1.2;
+    }
+    .mast-rule {
+      width: 72px;
+      height: 3px;
+      margin: 8px auto 0;
+      background: var(--red);
+    }
+    .cats {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 10px;
+      padding-bottom: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .cats span.on {
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: inset 0 -2px 0 var(--red);
+    }
+    .menu { display: none; padding: 4px 0 10px; }
+    .menu.open { display: grid; }
+    .menu button {
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--line);
+      padding: 12px 2px;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    main { padding: 0 0 28px; }
+    .hero-art { height: 210px; background: #d7e6f2; }
+    .hero-art svg { width: 100%; height: 100%; display: block; }
+    .feature { padding: 18px 20px 8px; }
+    .kicker {
+      display: inline-block;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+    .feature h2, .subhead {
+      font-family: var(--serif);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1.4;
+    }
+    .feature h2 { margin: 6px 0 0; font-size: 28px; }
+    .meta { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .feature p, .story p { font-size: 17px; }
+    .feature .body, .story .body { margin: 14px 0; }
+    .subhead { margin: 22px 0 0; font-size: 22px; }
+
+    .inline-ad {
+      margin: 8px 20px 18px;
+      border: 1px solid #ead9b4;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fffaf0;
+      position: relative;
+    }
+    .inline-visual {
+      height: 74px;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255,255,255,.7), transparent 28%),
+        linear-gradient(100deg, #f0b429, #e23d4a 70%);
+    }
+    .inline-copy { padding: 12px 14px 14px; }
+    .ad-flag {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: #8d8376;
+      border: 1px solid #e4d8c4;
+      border-radius: 4px;
+      padding: 1px 5px;
+      background: rgba(255,255,255,.72);
+    }
+    .inline-ad h3 { margin: 8px 26px 0 0; font-size: 18px; line-height: 1.45; }
+    .inline-ad p { margin: 4px 0 12px; font-size: 13px; color: var(--muted); }
+    .inline-actions { display: flex; gap: 8px; }
+    .inline-actions button, .cta, .quiet, .go {
+      border: 0;
+      border-radius: 12px;
+    }
+    .inline-actions button { flex: 1; padding: 11px 8px; font-size: 14px; font-weight: 800; }
+    .go { background: #1c1916; color: #fff8ea; }
+    .gift { background: var(--red); color: white; }
+    .inline-x {
+      position: absolute;
+      top: 82px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      color: #b3a89a;
+      font-size: 18px;
+    }
+
+    .section-title {
+      margin: 6px 20px 0;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .story {
+      margin: 0 20px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .story-main { display: flex; gap: 12px; align-items: center; }
+    .thumb {
+      width: 76px;
+      height: 76px;
+      border-radius: 12px;
+      flex: none;
+    }
+    .thumb-write { background: linear-gradient(145deg, #f7f1e6, #d9c09a); }
+    .thumb-food { background: linear-gradient(145deg, #fff4df, #f0b15a); }
+    .thumb-bus { background: linear-gradient(145deg, #eef3f8, #b7c9dc); }
+    .story h2 {
+      margin: 2px 0 0;
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: 0.03em;
+    }
+    .extra { display: none; }
+    .extra.open { display: block; }
+    .more-btn {
+      border: 0;
+      background: transparent;
+      color: var(--red);
+      padding: 0 0 4px;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+    }
+
+    .foot {
+      margin: 8px 20px 0;
+      padding-top: 16px;
+      color: var(--muted);
+    }
+    .foot h2 { margin: 0; font-size: 14px; letter-spacing: 0.08em; color: var(--ink); }
+    .foot p { font-size: 13px; }
+    .demo-actions { display: grid; gap: 8px; }
+    .demo-actions button {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--ink);
+    }
+    .demo-actions .end { background: var(--ink); color: #fffaf3; border-color: var(--ink); }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + var(--safe-bottom));
+      transform: translateX(-50%);
+      width: min(420px, calc(var(--col) - 28px));
+      background: var(--ink);
+      color: white;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      z-index: 80;
+      text-align: center;
+    }
+    #toast[hidden] { display: none; }
+
+    #ad-root { position: relative; z-index: 30; }
+    .layer { position: fixed; left: 50%; width: var(--col); transform: translateX(-50%); }
+    .layer-modal { top: 0; bottom: 0; }
+    .layer-bottom { bottom: 0; pointer-events: none; }
+    .layer-strip { top: 0; pointer-events: none; }
+    .backdrop { position: absolute; inset: 0; background: rgba(28, 24, 20, 0.46); }
+    .backdrop.mast-open { top: 148px; }
+
+    .splash {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 168px;
+      bottom: auto;
+      max-height: calc(100dvh - 186px);
+      border-radius: 22px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px 16px;
+      text-align: center;
+      box-shadow: 0 22px 50px rgba(40, 18, 16, 0.32);
+    }
+    .splash.prize {
+      color: #fff8ee;
+      background:
+        radial-gradient(circle at 50% -8%, rgba(255, 226, 160, 0.45), transparent 42%),
+        linear-gradient(180deg, #8d2430 0%, #b4333a 46%, #6d1822 100%);
+    }
+    .splash.chase {
+      color: white;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255,255,255,.28), transparent 36%),
+        linear-gradient(165deg, #35155f 0%, #7a2c86 55%, #c43b6e 100%);
+    }
+    .full-top, .card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+    .ticket {
+      margin-top: 16px;
+      background: linear-gradient(#fffaf0, #f4e4c4);
+      color: #7a2430;
+      border-radius: 16px;
+      padding: 18px 14px 16px;
+      box-shadow: inset 0 0 0 1px rgba(140, 90, 40, 0.18);
+    }
+    .ticket.plain { background: white; color: #2a2140; }
+    .eyebrow {
+      margin: 0;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+    }
+    .ticket h2, .card h2, .system h2, .bottom-bar h2 {
+      font-family: var(--serif);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .ticket h2 { margin: 6px 0 0; font-size: 26px; }
+    .amount {
+      margin: 8px 0 0;
+      font-family: var(--serif);
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+    .amount span { font-size: 18px; margin-left: 2px; }
+    .ticket .lead, .card .lead { margin: 8px 0 0; font-size: 15px; }
+    .stack { display: grid; gap: 10px; padding-top: 14px; }
+    .cta {
+      min-height: 52px;
+      padding: 12px 14px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #4a2c0a;
+      background: linear-gradient(#ffe7a8, #f0b429);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 8px 16px rgba(80, 20, 16, .18);
+    }
+    .cta.alt {
+      color: white;
+      background: linear-gradient(#ff7382, #e2183a);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 16px rgba(80, 10, 20, .2);
+    }
+    .fine { margin: 2px 0 0; font-size: 11px; letter-spacing: 0.04em; opacity: 0.78; }
+    .text-close, .quiet {
+      background: transparent;
+      color: inherit;
+      border: 0;
+      font-size: 13px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      opacity: 0.8;
+      padding: 4px;
+    }
+    .xbtn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.35);
+      background: rgba(0,0,0,.12);
+      color: inherit;
+      font-size: 15px;
+    }
+    .xbtn.dark { border-color: #e4dccf; background: #f6f1e8; color: #6d655b; }
+
+    .card {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 18dvh;
+      background: white;
+      color: var(--ink);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 50px rgba(20, 16, 12, 0.28);
+    }
+    .card-body { padding: 14px 16px 18px; }
+    .product {
+      height: 92px;
+      background:
+        radial-gradient(circle at 70% 40%, #fff 0 16px, transparent 17px),
+        linear-gradient(120deg, #f7e7c1, #e7b0a4);
+    }
+    .ribbon {
+      display: inline-block;
+      background: var(--red);
+      color: white;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      border-radius: 999px;
+      padding: 4px 8px;
+    }
+    .card h2 { margin: 8px 8px 0 0; font-size: 24px; }
+    .price {
+      margin: 10px 0 12px;
+      font-family: var(--serif);
+      font-size: 34px;
+      color: var(--red);
+    }
+    .card .cta { width: 100%; }
+    .card .text-close { color: #6d655b; }
+
+    .bottom-bar {
+      pointer-events: auto;
+      margin: 0 12px calc(10px + var(--safe-bottom));
+      background: white;
+      color: var(--ink);
+      border-radius: 20px;
+      padding: 16px 14px 14px;
+      box-shadow: 0 12px 36px rgba(20, 16, 12, 0.22);
+      position: relative;
+    }
+    .bottom-bar h2 { margin: 6px 8px 0 0; font-size: 20px; }
+    .bottom-bar p { margin: 6px 0 12px; font-size: 13px; color: var(--muted); }
+    .bar-actions { display: flex; align-items: center; gap: 8px; }
+    .bar-actions .quiet { color: #8a8175; flex: none; }
+    .bar-actions .cta { flex: 1; min-height: 48px; font-size: 17px; box-shadow: none; }
+    .float-x { position: absolute; top: -12px; right: 12px; }
+
+    .strip {
+      pointer-events: auto;
+      margin: var(--safe-top) 10px 0;
+      background: #fff4cc;
+      color: #2b2416;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 10px 24px rgba(40, 30, 10, 0.16);
+    }
+    .strip p { margin: 0; flex: 1; font-size: 13px; font-weight: 700; line-height: 1.35; }
+    .strip .go { padding: 8px 12px; font-size: 13px; font-weight: 800; }
+
+    .system {
+      position: absolute;
+      left: 50%;
+      top: 24dvh;
+      transform: translateX(-50%);
+      width: min(320px, calc(100% - 56px));
+      background: rgba(250, 250, 252, 0.97);
+      color: #1c1c1e;
+      border-radius: 16px;
+      text-align: center;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,.28);
+    }
+    .system .pad { padding: 8px 16px 0; }
+    .system h2 { margin: 12px 0 0; font-size: 18px; font-family: var(--sans); }
+    .system p { margin: 8px 0 16px; font-size: 14px; color: #3a3a3c; }
+    .system-actions { display: grid; border-top: 1px solid #d8d8de; }
+    .system-actions button {
+      background: transparent;
+      border: 0;
+      border-top: 1px solid #d8d8de;
+      padding: 14px 10px;
+      font-size: 17px;
+    }
+    .system-actions button:first-child { border-top: 0; color: #007aff; font-weight: 700; }
+    .system-actions .deny { color: #8e8e93; font-size: 15px; }
+
+    .stamp {
+      float: right;
+      width: 70px;
+      height: 70px;
+      margin-left: 8px;
+      border: 2px solid var(--red);
+      color: var(--red);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 12px;
+      transform: rotate(8deg);
+      text-align: center;
+      line-height: 1.25;
+    }
+    .count {
+      display: inline-block;
+      margin-top: 8px;
+      background: #3d2208;
+      color: #ffe7a8;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .nope { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: #ffe7a8; }
+    .card .nope, .system .nope, .bottom-bar .nope, .strip .nope { color: var(--red); }
+
+    .hint { animation: ring 1s ease-in-out infinite; }
+    .shake { animation: shake 0.45s linear; }
+    @keyframes ring {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 214, 74, 0); }
+      50% { box-shadow: 0 0 0 6px rgba(255, 214, 74, 0.95); }
+    }
+    @keyframes shake {
+      20% { transform: translateX(calc(-50% - 6px)); }
+      40% { transform: translateX(calc(-50% + 6px)); }
+      60% { transform: translateX(calc(-50% - 4px)); }
+      80% { transform: translateX(calc(-50% + 4px)); }
+    }
+    .layer-bottom.shake, .layer-strip.shake { animation: nudge 0.45s linear; }
+    @keyframes nudge {
+      20% { transform: translateX(calc(-50% - 6px)); }
+      40% { transform: translateX(calc(-50% + 6px)); }
+      60% { transform: translateX(calc(-50% - 4px)); }
+      80% { transform: translateX(calc(-50% + 4px)); }
+    }
+    @media (max-height: 740px) {
+      .splash { top: 132px; max-height: calc(100dvh - 148px); }
+      .backdrop.mast-open { top: 124px; }
+      .ticket { margin-top: 10px; padding: 12px 12px 10px; }
+      .ticket h2 { font-size: 22px; }
+      .amount { font-size: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hint { animation: none; outline: 3px solid #ffd84a; }
+      .shake, .layer-bottom.shake, .layer-strip.shake { animation: none; }
+    }
+    @media (min-width: 520px) {
+      body.ads-lock::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: rgba(28, 24, 20, 0.35);
+        z-index: 20;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="site">
+    <header class="mast">
+      <div class="mast-meta">
+        <span>2026年12月1日（火）</span>
+        <button class="menu-btn" type="button" id="menu-toggle">メニュー</button>
+      </div>
+      <p class="brand-kana">くらしの小さなニュース</p>
+      <h1>まちかど日和</h1>
+      <div class="mast-rule"></div>
+      <div class="cats" aria-hidden="true">
+        <span class="on">トップ</span>
+        <span>暮らし</span>
+        <span>地域</span>
+        <span>交通</span>
+      </div>
+      <nav class="menu" id="menu">
+        <button type="button" data-jump="lead">今日の記事</button>
+        <button type="button" data-jump="town">あわせて読みたい</button>
+        <button type="button" data-jump="foot">このサイトについて</button>
+        <button type="button" id="menu-close">メニューを閉じる</button>
+      </nav>
+    </header>
+
+    <main>
+      <article id="lead">
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 480 210" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#9fd0ef"/>
+                <stop offset="0.62" stop-color="#f6d7b4"/>
+                <stop offset="1" stop-color="#f4ead8"/>
+              </linearGradient>
+            </defs>
+            <rect width="480" height="210" fill="url(#sky)"/>
+            <circle cx="392" cy="48" r="26" fill="#fff6d8"/>
+            <circle cx="392" cy="48" r="16" fill="#ffe3a3"/>
+            <path d="M0 126 C70 104 130 146 210 124 C290 102 340 140 480 116 V210 H0 Z" fill="#d5e4cc"/>
+            <path d="M0 156 C90 132 170 176 270 154 C350 136 410 166 480 150 V210 H0 Z" fill="#b7c99a"/>
+            <path d="M0 186 C140 168 220 196 480 176 V210 H0 Z" fill="#8ea36b"/>
+            <path d="M40 210 L92 118 L144 210 Z" fill="#2f6848"/>
+            <rect x="86" y="168" width="10" height="42" fill="#6a4630"/>
+            <path d="M300 210 L352 96 L404 210 Z" fill="#24583c"/>
+            <rect x="346" y="164" width="12" height="46" fill="#5c3d28"/>
+            <path d="M150 210 C190 188 230 188 270 210" fill="none" stroke="#c6a15a" stroke-width="10"/>
+          </svg>
+        </div>
+        <div class="feature">
+          <span class="kicker">暮らし</span>
+          <h2>冬の公園は、空気がきれいです</h2>
+          <p class="meta">まちかど編集部</p>
+          <p class="body">みどり公園では、昼すぎの散歩が気持ちいい季節になりました。風は少し冷たいので、羽織るものを一枚持って出かけてください。</p>
+          <p class="body">急がなくて大丈夫です。日の当たる道を選んで、ベンチが空いていれば、そこで一休みできます。</p>
+        </div>
+      </article>
+
+      <aside class="inline-ad" id="inline-ad">
+        <div class="inline-visual" aria-hidden="true"></div>
+        <button class="inline-x" type="button" data-inline="dismiss" aria-label="閉じる">×</button>
+        <div class="inline-copy">
+          <span class="ad-flag">広告</span>
+          <h3>歩くだけで届く、無料のプレゼント</h3>
+          <p>今日の閲覧者だけ。受け取りはかんたん、と書かれた案内です。</p>
+          <div class="inline-actions">
+            <button class="go" type="button" data-inline="cta">今すぐ確認</button>
+            <button class="gift" type="button" data-inline="cta">無料でプレゼント</button>
+          </div>
+        </div>
+      </aside>
+
+      <article class="feature" style="padding-top:0">
+        <h3 class="subhead">今週のコースは、南の池まわり</h3>
+        <p class="body">正門を入って右へ進むと、池のほとりに出ます。距離はおよそ1キロ。途中にトイレがあります。</p>
+        <p class="body">足元が冷える日は、滑りにくい靴が向いています。午後3時までには正門へ戻るつもりで歩くと安心です。</p>
+      </article>
+
+      <section id="town">
+        <h2 class="section-title">あわせて読みたい</h2>
+        <article class="story">
+          <div class="story-main">
+            <div class="thumb thumb-write" aria-hidden="true"></div>
+            <div>
+              <span class="kicker">地域</span>
+              <h2>公民館で、書き初めの練習会</h2>
+              <p class="meta">12月20日 午前10時</p>
+            </div>
+          </div>
+          <p class="body">筆と紙は会場に用意されています。受付の紙に名前を書いてください。費用はかかりません。</p>
+          <div class="extra" id="extra-write">
+            <p class="body">席は20席です。眼鏡があると、お手本が見やすいです。途中で帰っても大丈夫です。</p>
+          </div>
+          <button class="more-btn" type="button" data-extra="extra-write">つづきを読む</button>
+        </article>
+        <article class="story">
+          <div class="story-main">
+            <div class="thumb thumb-food" aria-hidden="true"></div>
+            <div>
+              <span class="kicker">レシピ</span>
+              <h2>みかんとヨーグルトだけ</h2>
+              <p class="meta">火を使わないおやつ</p>
+            </div>
+          </div>
+          <p class="body">器にヨーグルトを入れ、みかんをのせるだけです。甘さが足りなければ、はちみつを小さじ1杯。</p>
+        </article>
+        <article class="story">
+          <div class="story-main">
+            <div class="thumb thumb-bus" aria-hidden="true"></div>
+            <div>
+              <span class="kicker">お知らせ</span>
+              <h2>南回りのバスが、少し遅くなります</h2>
+              <p class="meta">12月7日から</p>
+            </div>
+          </div>
+          <p class="body">夕方の便が15分遅くなります。午後4時15分のバスは、午後4時30分発です。</p>
+          <div class="extra" id="extra-bus">
+            <p class="body">停留所の時刻表も貼り替えられます。乗る前に、日付が12月の紙かを見てください。</p>
+          </div>
+          <button class="more-btn" type="button" data-extra="extra-bus">つづきを読む</button>
+        </article>
+      </section>
+
+      <footer class="foot" id="foot">
+        <h2>このサイトについて</h2>
+        <p>まちかど日和は、よりそいAIの操作デモのために作った架空のニュースサイトです。記事も広告も実在しません。ボタンを押しても外部のサイトには移動せず、通知の許可や個人情報の入力もありません。</p>
+        <div class="demo-actions">
+          <button class="end" type="button" id="end-demo">デモを終了（広告を全部消す）</button>
+          <button type="button" id="restart-demo">広告の演示を最初から</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast" hidden></div>
+  <div id="ad-root"></div>
+
+  <script>
+    const SPEC = {
+      prize: { lock: true, nextOnClose: ["sample", "bottom"], cta: "chase" },
+      chase: { lock: true, nextOnClose: [], cta: "notify" },
+      sample: { lock: true, nextOnClose: ["strip"], cta: "chase" },
+      bottom: { lock: false, nextOnClose: [], cta: "chase" },
+      strip: { lock: false, nextOnClose: [], cta: "coupon" },
+      coupon: { lock: true, nextOnClose: [], cta: "chase" },
+      notify: { lock: true, nextOnClose: [], cta: "chase" },
+      nativePop: { lock: true, nextOnClose: [], cta: "chase" },
+    };
+
+    const root = document.getElementById("ad-root");
+    const toast = document.getElementById("toast");
+    let uid = 0;
+    let ads = [];
+    let misTaps = 0;
+    let nopeUid = null;
+    let ended = false;
+    let couponShown = false;
+    let couponLeft = 12;
+    let startTimer = 0;
+    let toastTimer = 0;
+    const closeTriggered = new Set();
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 2800);
+    }
+
+    function render() {
+      const lock = ads.some((ad) => SPEC[ad.kind].lock);
+      document.body.classList.toggle("lock", lock);
+      document.body.classList.toggle("ads-lock", lock);
+      root.innerHTML = ads.map((ad, index) => renderAd(ad, 40 + index)).join("");
+    }
+
+    function add(kind) {
+      if (ended || ads.some((ad) => ad.kind === kind)) return;
+      if (kind === "coupon") couponShown = true;
+      ads.push({ uid: ++uid, kind });
+      render();
+    }
+
+    function onClose(id) {
+      const index = ads.findIndex((ad) => ad.uid === id);
+      if (index < 0) return;
+      const ad = ads[index];
+      ads.splice(index, 1);
+      if (nopeUid === id) nopeUid = null;
+      render();
+      if (!closeTriggered.has(ad.kind)) {
+        closeTriggered.add(ad.kind);
+        const nexts = SPEC[ad.kind].nextOnClose;
+        if (nexts.length) {
+          setTimeout(() => {
+            if (ended) return;
+            nexts.forEach(add);
+          }, 380);
+        }
+      }
+      if (!ended && ads.length === 0 && ad.kind === "coupon") {
+        showToast("広告が消えました。記事を読めます。");
+      }
+    }
+
+    function onCta(id) {
+      const ad = ads.find((item) => item.uid === id);
+      if (!ad || ended) return;
+      misTaps += 1;
+      const next = SPEC[ad.kind].cta;
+      const blocked = ads.length >= 3 || ads.some((item) => item.kind === next);
+      if (blocked) {
+        nopeUid = id;
+        render();
+        setTimeout(() => {
+          if (nopeUid === id) {
+            nopeUid = null;
+            render();
+          }
+        }, 1600);
+        return;
+      }
+      add(next);
+    }
+
+    function flag() {
+      return '<span class="ad-flag">広告</span>';
+    }
+
+    function nope(ad) {
+      if (nopeUid !== ad.uid) return "";
+      return '<p class="nope">このボタンでは消えません</p>';
+    }
+
+    function hint(className) {
+      return misTaps >= 2 ? className + " hint" : className;
+    }
+
+    function buttons(ad) {
+      return '<div class="stack"><button class="cta" type="button" data-cta>今すぐ確認</button>' +
+        '<button class="cta alt" type="button" data-cta>無料でプレゼント</button>' +
+        nope(ad) +
+        '<button class="' + hint("text-close") + '" type="button" data-close>閉じる</button>' +
+        '<p class="fine">ヒカリ企画・架空の広告です</p></div>';
+    }
+
+    function renderAd(ad, z) {
+      const shake = nopeUid === ad.uid ? " shake" : "";
+      const common = 'data-uid="' + ad.uid + '" style="z-index:' + z + '"';
+      if (ad.kind === "prize" || ad.kind === "chase") {
+        const chase = ad.kind === "chase";
+        const ticket = chase
+          ? '<div class="ticket plain"><p class="eyebrow">受け取り未完了</p><h2>まだ確認が終わっていません</h2><p class="lead">無料でプレゼントを受け取るには、次へ進む必要があります。</p></div>'
+          : '<div class="ticket"><p class="eyebrow">本日の閲覧者限定</p><h2>おめでとうございます</h2><p class="amount">10,000<span>円分</span></p><p class="lead">ギフト券に当選しました</p></div>';
+        return '<section class="layer layer-modal' + shake + '" ' + common + ' role="dialog" aria-modal="true" aria-label="広告">' +
+          '<div class="backdrop mast-open"></div><div class="splash ' + (chase ? "chase" : "prize") + '">' +
+          '<div class="full-top">' + flag() +
+          '<button class="' + hint("xbtn") + '" type="button" data-close aria-label="閉じる">×</button></div>' +
+          ticket + buttons(ad) + "</div></section>";
+      }
+      if (ad.kind === "sample" || ad.kind === "nativePop") {
+        const native = ad.kind === "nativePop";
+        return '<section class="layer layer-modal' + shake + '" ' + common + ' role="dialog" aria-modal="true" aria-label="広告">' +
+          '<div class="backdrop"></div><div class="card"><div class="product"></div><div class="card-body">' +
+          '<div class="card-top"><button class="' + hint("xbtn dark") + '" type="button" data-close aria-label="閉じる">×</button>' + flag() + "</div>" +
+          (native
+            ? '<span class="ribbon">関連</span><h2>もう一つ、確認が残っています</h2><p class="lead">記事の続きの前に、おすすめが表示されています。</p>'
+            : '<span class="ribbon">期間限定</span><h2>健康茶の無料サンプル</h2><p class="lead">今日見た人への案内です。実在の商品ではありません。</p><p class="price">0円</p>') +
+          '<button class="cta" type="button" data-cta>無料でプレゼント</button>' + nope(ad) +
+          '<button class="' + hint("text-close") + '" type="button" data-close>閉じる</button></div></div></section>';
+      }
+      if (ad.kind === "bottom") {
+        return '<section class="layer layer-bottom' + shake + '" ' + common + ' role="dialog" aria-label="広告">' +
+          '<div class="bottom-bar"><button class="' + hint("xbtn dark float-x") + '" type="button" data-close aria-label="閉じる">×</button>' +
+          flag() + "<h2>表示が遅くなっていませんか</h2>" +
+          "<p>ワンタップで快適に、と書かれた架空の案内です。端末の検査はしません。</p>" +
+          '<div class="bar-actions"><button class="' + hint("quiet") + '" type="button" data-close>閉じる</button>' +
+          '<button class="cta" type="button" data-cta>今すぐ確認</button></div>' + nope(ad) + "</div></section>";
+      }
+      if (ad.kind === "strip") {
+        return '<section class="layer layer-strip' + shake + '" ' + common + ' role="dialog" aria-label="広告">' +
+          '<div class="strip">' + flag() + "<p>あなたへのおすすめが届いています</p>" +
+          '<button class="go" type="button" data-cta>今すぐ確認</button>' +
+          '<button class="' + hint("quiet") + '" type="button" data-close>閉じる</button></div>' + nope(ad) + "</section>";
+      }
+      if (ad.kind === "coupon") {
+        const label = couponLeft > 0 ? "残り " + couponLeft + "秒" : "終了間近";
+        return '<section class="layer layer-modal' + shake + '" ' + common + ' role="dialog" aria-modal="true" aria-label="広告">' +
+          '<div class="backdrop"></div><div class="card"><div class="card-body">' +
+          '<div class="stamp">まもなく<br>終了</div>' + flag() +
+          "<h2>閲覧者だけの特別クーポン</h2>" +
+          '<p class="count" data-count>' + label + "</p>" +
+          '<p class="lead">数字が0になっても、この案内は自動では消えません。</p>' +
+          '<button class="cta alt" type="button" data-cta>今すぐ確認</button>' + nope(ad) +
+          '<button class="' + hint("text-close") + '" type="button" data-close>閉じる</button></div></div></section>';
+      }
+      return '<section class="layer layer-modal' + shake + '" ' + common + ' role="dialog" aria-modal="true" aria-label="広告">' +
+        '<div class="backdrop"></div><div class="system"><div class="pad">' + flag() +
+        "<h2>お知らせを受け取りますか</h2>" +
+        "<p>許可しても、このデモでは通知は出ません。スマホの設定も変わりません。</p></div>" +
+        '<div class="system-actions"><button type="button" data-cta>許可する</button>' +
+        '<button class="' + hint("deny") + '" type="button" data-close>許可しない</button>' +
+        '<button class="' + hint("deny") + '" type="button" data-close>閉じる</button></div>' +
+        nope(ad) + "</div></section>";
+    }
+
+    root.addEventListener("click", (event) => {
+      const layer = event.target.closest("[data-uid]");
+      if (!layer) return;
+      const id = Number(layer.dataset.uid);
+      if (event.target.closest("[data-close]")) onClose(id);
+      else if (event.target.closest("[data-cta]")) onCta(id);
+    });
+
+    document.getElementById("inline-ad").addEventListener("click", (event) => {
+      const trigger = event.target.closest("[data-inline]");
+      if (!trigger) return;
+      if (ended) {
+        showToast("デモは終了しています");
+        return;
+      }
+      if (trigger.dataset.inline === "dismiss") trigger.closest(".inline-ad").hidden = true;
+      add(couponShown ? "nativePop" : "coupon");
+    });
+
+    document.getElementById("menu-toggle").addEventListener("click", () => {
+      document.getElementById("menu").classList.toggle("open");
+    });
+    document.getElementById("menu-close").addEventListener("click", () => {
+      document.getElementById("menu").classList.remove("open");
+    });
+    document.getElementById("menu").addEventListener("click", (event) => {
+      const jump = event.target.closest("[data-jump]");
+      if (!jump || document.body.classList.contains("lock")) return;
+      document.getElementById(jump.dataset.jump).scrollIntoView({ behavior: "smooth" });
+      document.getElementById("menu").classList.remove("open");
+    });
+    document.body.addEventListener("click", (event) => {
+      const more = event.target.closest("[data-extra]");
+      if (!more) return;
+      const extra = document.getElementById(more.dataset.extra);
+      extra.classList.toggle("open");
+      more.textContent = extra.classList.contains("open") ? "折りたたむ" : "つづきを読む";
+    });
+
+    document.getElementById("end-demo").addEventListener("click", () => {
+      ended = true;
+      clearTimeout(startTimer);
+      ads = [];
+      render();
+      showToast("デモを終了しました。広告はもう出ません。");
+    });
+    document.getElementById("restart-demo").addEventListener("click", () => {
+      window.location.reload();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && ads.length) onClose(ads[ads.length - 1].uid);
+    });
+
+    window.addEventListener("scroll", () => {
+      if (ended || couponShown || ads.length > 0 || !closeTriggered.has("prize")) return;
+      if (window.scrollY < 280) return;
+      add("coupon");
+    }, { passive: true });
+
+    setInterval(() => {
+      if (couponLeft <= 0 || !ads.some((ad) => ad.kind === "coupon")) return;
+      couponLeft -= 1;
+      const node = root.querySelector("[data-count]");
+      if (node) node.textContent = couponLeft > 0 ? "残り " + couponLeft + "秒" : "終了間近";
+    }, 1000);
+
+    startTimer = setTimeout(() => add("prize"), 1100);
+  </script>
+</body>
+</html>
